@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafePack AI - Συστάσεις Ασφαλείας</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .chat-container {
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message.bot {
+            justify-content: flex-start;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 15px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message.bot .message-content {
+            background: white;
+            color: #333;
+            border: 1px solid #e1e8ed;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .chat-input {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e1e8ed;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e1e8ed;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .chat-input input:focus {
+            border-color: #667eea;
+        }
+
+        .chat-input button {
+            padding: 15px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        .chat-input button:hover {
+            transform: translateY(-2px);
+        }
+
+        .chat-input button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .recommendations {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .recommendation-content h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            margin-top: 25px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 8px;
+        }
+
+        .recommendation-content h4 {
+            color: #34495e;
+            margin-bottom: 10px;
+            margin-top: 20px;
+            font-size: 1.1em;
+        }
+
+        .recommendation-content p {
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .recommendation-content ul {
+            margin-bottom: 15px;
+            padding-left: 20px;
+        }
+
+        .recommendation-content li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .recommendation-content strong {
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .recommendations.show {
+            display: block;
+        }
+
+        .recommendation-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .recommendation-item h4 {
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .recommendation-item p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .mandatory {
+            border-left-color: #e74c3c;
+        }
+
+        .recommended {
+            border-left-color: #f39c12;
+        }
+
+        .optional {
+            border-left-color: #27ae60;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border: 1px solid #fcc;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .message-content {
+                max-width: 85%;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 SafePack AI</h1>
+            <p>Συστάσεις Ασφαλείας με Βάση την Ελληνική Νομοθεσία</p>
+        </div>
+
+        <div class="chat-container">
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot">
+                    <div class="message-content">
+                        <strong>Καλώς ήρθατε στο SafePack AI!</strong><br><br>
+                        Είμαι εδώ για να σας βοηθήσω να βρείτε τον κατάλληλο εξοπλισμό ασφαλείας και πρώτων βοηθειών σύμφωνα με την ελληνική νομοθεσία.<br><br>
+                        <strong>Παραδείγματα ερωτήσεων:</strong><br>
+                        • "Διαχειρίζομαι ένα ξενοδοχείο με 25 δωμάτια και πισίνα. Τι χρειάζομαι;"<br>
+                        • "Πάω για πεζοπορία στο Όλυμπο. Τι πρέπει να έχω μαζί μου;"<br>
+                        • "Άνοιξα ένα γραφείο στην Αθήνα. Υπάρχουν νομικές υποχρεώσεις;"
+                    </div>
+                </div>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                Αναλύω τις ανάγκες σας...
+            </div>
+
+            <div class="chat-input">
+                <input type="text" id="messageInput" placeholder="Περιγράψτε τις ανάγκες σας..." maxlength="500">
+                <button id="sendButton" onclick="sendMessage()">Αποστολή</button>
+            </div>
+        </div>
+
+        <div class="recommendations" id="recommendations">
+            <!-- Recommendations will be populated here -->
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8000';
+        let conversationId = 'chat_' + Date.now();
+
+        function addMessage(content, isUser = false) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.innerHTML = content;
+            
+            messageDiv.appendChild(contentDiv);
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function showLoading(show = true) {
+            const loading = document.getElementById('loading');
+            const sendButton = document.getElementById('sendButton');
+            
+            if (show) {
+                loading.classList.add('show');
+                sendButton.disabled = true;
+                sendButton.textContent = 'Αποστολή...';
+            } else {
+                loading.classList.remove('show');
+                sendButton.disabled = false;
+                sendButton.textContent = 'Αποστολή';
+            }
+        }
+
+        function showError(message) {
+            addMessage(`<div class="error">Σφάλμα: ${message}</div>`);
+        }
+
+        function displayRecommendations(recommendations) {
+            const container = document.getElementById('recommendations');
+            container.innerHTML = '';
+            
+            if (!recommendations || !recommendations.success) {
+                container.innerHTML = '<div class="error">Δεν ήταν δυνατή η δημιουργία συστάσεων.</div>';
+                container.classList.add('show');
+                return;
+            }
+
+            let html = '';
+
+            // User profile summary
+            if (recommendations.user_profile) {
+                const profile = recommendations.user_profile;
+                html += `<div class="recommendation-item">
+                    <h4>👤 Προφίλ Χρήστη</h4>
+                    <p><strong>Τύπος:</strong> ${profile.user_type || 'Αγνώστο'}</p>
+                    ${profile.business_sector ? `<p><strong>Τομέας:</strong> ${profile.business_sector}</p>` : ''}
+                    ${profile.room_count ? `<p><strong>Δωμάτια:</strong> ${profile.room_count}</p>` : ''}
+                    ${profile.facilities && profile.facilities.length > 0 ? `<p><strong>Εγκαταστάσεις:</strong> ${profile.facilities.join(', ')}</p>` : ''}
+                </div>`;
+            }
+
+            // Display the HTML recommendations directly
+            if (recommendations.recommendations) {
+                html += `<div class="recommendation-content">${recommendations.recommendations}</div>`;
+            }
+
+            container.innerHTML = html;
+            container.classList.add('show');
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            // Add user message
+            addMessage(message, true);
+            input.value = '';
+            
+            showLoading(true);
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/chat`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        conversation_id: conversationId
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Add bot response
+                    addMessage(data.response);
+                    
+                    // Display recommendations if available
+                    if (data.recommendations) {
+                        displayRecommendations(data.recommendations);
+                    }
+                } else {
+                    showError(data.message || 'Προέκυψε σφάλμα κατά την επεξεργασία του αιτήματός σας.');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Δεν ήταν δυνατή η σύνδεση με τον server. Βεβαιωθείτε ότι ο SafePack AI server τρέχει.');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Handle Enter key press
+        document.getElementById('messageInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Focus on input when page loads
+        document.getElementById('messageInput').focus();
+    </script>
+</body>
+</html>
