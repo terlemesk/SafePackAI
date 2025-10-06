@@ -1,0 +1,10 @@
+project_id = "bmhbcclrkuikwqciyjlq"
+
+[functions.generate-product-content]
+verify_jwt = false
+
+[functions.generate-product-image]
+verify_jwt = false
+
+[functions.sync-to-cscart]
+verify_jwt = false
